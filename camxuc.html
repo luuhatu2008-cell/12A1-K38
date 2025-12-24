@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>12A1 – K38 | Mùa Hè Cuối Cùng</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ===== NỀN TẢNG & HIỆU ỨNG CHỚP SÉT ===== */
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background:#000; color:#fff; overflow:hidden; }
+
+        .lightning-flash {
+            position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9999;
+        }
+        .flash-active { animation: flash 0.4s ease-out; }
+        @keyframes flash { 0%, 90%, 100% { opacity: 0; } 92% { opacity: 1; } 95% { opacity: 0.4; } }
+
+        /* ===== MENU ĐIỀU HƯỚNG ===== */
+        #nav {
+            position: fixed; top: 20px; width: 100%; display: none; 
+            justify-content: center; gap: 8px; z-index: 1000; flex-wrap: wrap; padding: 0 10px;
+        }
+        #nav button {
+            padding: 8px 15px; border-radius: 25px; border: none; font-weight: bold;
+            background: linear-gradient(45deg, #facc15, #fb923c); cursor: pointer;
+            transition: 0.3s; color: #000; font-size: 0.75rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        #nav button:hover { transform: scale(1.1); box-shadow: 0 0 20px gold; }
+
+        /* ===== HỆ THỐNG MÀN HÌNH ===== */
+        .screen {
+            position: fixed; inset: 0; width: 100vw; height: 100vh;
+            display: none; overflow-y: auto; overflow-x: hidden;
+            padding: 100px 8% 60px 8%;
+        }
+        .screen.active { display: block; animation: fadeInBlur 1s ease forwards; }
+        @keyframes fadeInBlur { from { opacity: 0; filter: blur(15px); } to { opacity: 1; filter: blur(0); } }
+
+        /* ===== TRANG CHỦ (FIX RỒNG & MÂY MƯỢT) ===== */
+        #mainPage { 
+            background: linear-gradient(to top, #020617, #1e293b, #334155);
+            display: none; align-items: center; justify-content: center; flex-direction: column;
+        }
+        #mainPage.active { display: flex; }
+        
+        .cloud { position: absolute; font-size: 150px; opacity: 0.2; animation: cloudMove linear infinite; pointer-events: none; white-space: nowrap; }
+        @keyframes cloudMove { 
+            from { transform: translateX(-150%); } 
+            to { transform: translateX(100vw); } 
+        }
+        
+        .dragon { position: absolute; font-size: 100px; opacity: 0.6; animation: dragonFly linear infinite; pointer-events: none; }
+        @keyframes dragonFly { 
+            0% { left: -20%; top: 70%; transform: rotate(10deg); }
+            50% { left: 50%; top: 30%; transform: rotate(-5deg); }
+            100% { left: 110%; top: -10%; transform: rotate(15deg); }
+        }
+
+        .title-main { text-align: center; z-index: 10; font-size: 4.5rem; text-shadow: 0 0 40px gold; color: #fde68a; font-weight: 900; letter-spacing: 5px; }
+
+        /* ===== FIX LỖI MÀU ĐEN (TRANG NỘI DUNG) ===== */
+        .content-bg { background-color: #f4ece1 !important; color: #2d241e !important; }
+        .quote-box { 
+            font-style: italic; color: #7c2d12; text-align: center; 
+            margin-bottom: 40px; font-size: 1.2rem; border-left: 5px solid #fb923c; 
+            padding: 15px 25px; background: rgba(251, 146, 60, 0.1); border-radius: 0 15px 15px 0;
+        }
+        h1.page-title { font-size: 2.8rem; color: #451a03; margin-bottom: 30px; text-align: center; font-weight: 800; }
+        .block { margin-bottom: 45px; background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); color: #2d241e; }
+        .block h2, .block h3 { color: #9a3412; }
+
+        .grid-img { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .img-item { width: 100%; border-radius: 15px; transition: 0.4s; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+
+        /* ===== DANH SÁCH HỌC SINH (ẤN HIỆN) ===== */
+        .student-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+        .st-card { 
+            background: #fef9c3; padding: 10px; border-radius: 10px; 
+            color: #854d0e; border: 1px solid #fde68a; cursor: pointer; transition: 0.3s;
+        }
+        .st-card summary { font-weight: 600; list-style: none; outline: none; }
+        .st-info { font-size: 0.85rem; margin-top: 8px; text-align: left; border-top: 1px dashed #fb923c; padding-top: 5px; color: #451a03; }
+
+        /* ===== TRANG BONUS ===== */
+        .bonus-nav { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+        .tab-btn { padding: 10px 25px; border-radius: 10px; border: 2px solid #fb923c; background: none; cursor: pointer; font-weight: bold; color: #9a3412; }
+        .tab-btn.active { background: #fb923c; color: #fff; }
+        .bonus-content { display: none; text-align: center; }
+        .bonus-content.active { display: block; }
+        .viewer-container { position: relative; max-width: 700px; margin: 0 auto; background: #000; border-radius: 15px; overflow: hidden; min-height: 400px; display: flex; align-items: center; justify-content: center; }
+        .viewer-container img, .viewer-container video { max-width: 100%; max-height: 500px; }
+        .slide-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.7); border: none; padding: 15px; cursor: pointer; border-radius: 50%; z-index: 10; font-weight: bold; }
+        .prev { left: 10px; } .next { right: 10px; }
+
+        /* INTRO/OUTRO */
+        #introLayer, #outroLayer { position: fixed; inset: 0; background: #000; z-index: 10001; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+        .dialogue-text { font-size: 1.8rem; text-align: center; max-width: 800px; color: #fde68a; min-height: 120px; line-height: 1.6; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" src="hatu.mp3" loop></audio>
+    <div id="lightning" class="lightning-flash"></div>
+
+    <div id="introLayer">
+        <div id="introText" class="dialogue-text"></div>
+        <p id="startHint" style="margin-top:50px; color:#444; display:none; cursor:pointer; letter-spacing:2px;">[ NHẤN ĐỂ CHẠM VÀO KÝ ỨC ]</p>
+    </div>
+
+    <nav id="nav">
+        <button onclick="changePage('mainPage')">Trang Chủ</button>
+        <button onclick="changePage('gioithieu')">Ký Ức Người Lái Đò</button>
+        <button onclick="changePage('danhsach')">41 Mảnh Ghép</button>
+        <button onclick="changePage('hoatdong')">Những Ngày Nắng</button>
+        <button onclick="changePage('vinhdanh')">Dấu Ấn Đã Qua</button>
+        <button onclick="changePage('bonus')">Bonus</button>
+        <button onclick="changePage('outro')">Lời Tạm Biệt</button>
+    </nav>
+
+    <div id="mainPage" class="screen active">
+        <div class="cloud" style="top:10%; animation-duration:25s;">☁️</div>
+        <div class="cloud" style="top:45%; animation-duration:35s; animation-delay:-5s;">☁️</div>
+        <div class="dragon" style="animation-duration:18s;">🐉</div>
+        <div class="cloud" style="top:15%; animation-duration:45s; animation-delay:-5s;">☁️</div>
+        <div class="cloud" style="top:45%; animation-duration:65s; animation-delay:-15s;">☁️</div>
+        <div class="cloud" style="top:75%; animation-duration:55s;">☁️</div>
+        
+        <div class="dragon" style="top:25%; animation-duration:18s;">🐉</div>
+        <div class="dragon" style="top:55%; animation-duration:25s; animation-delay:-7s;">🐲</div>
+        <div class="title-main">12A1 – K38<br><span style="font-size:1.8rem; font-weight:300; letter-spacing:10px;">THANH XUÂN RỰC RỠ</span></div>
+    </div>
+
+   <div id="gioithieu" class="screen content-bg">
+        <h1 class="page-title">CHÚNG TỚ LÀ 12A1</h1>
+        <div class="quote-box">
+            "Thầy Biên vẫn ở đó, sân trường vẫn ở đó, chỉ có chúng ta là rẽ hướng khác nhau. Người cầm lái vẫn đứng đợi, nhưng con tàu 12A1 đã đi xa mất rồi."
+        </div>
+        <div class="block">
+            <h2>👨‍🏫 Người lái đò: Thầy Lê Duy Biên</h2>
+            <p>Người thầy đã dành cả tâm huyết để dìu dắt 41 trái tim khối A hóa rồng. Thầy không chỉ dạy kiến thức, thầy dạy chúng con cách làm người.</p>
+            <div class="grid-img">
+                <img src="thay_bien_1.jpg" class="img-item" alt="Ảnh thầy">
+                <img src="thay_bien_4.jpg" class="img-item" alt="Ảnh thầy">
+                <img src="thay_bien_3.jpg" class="img-item" alt="Ảnh thầy">
+                <img src="thay_bien_6.jpg" class="img-item" alt="Ảnh thầy">
+                <img src="thay_bien_5.jpg" class="img-item" alt="Ảnh thầy">
+                <img src="thay_bien_2.jpg" class="img-item" alt="Ảnh cả lớp và thầy">
+            </div>
+        </div>
+    </div>
+
+    <div id="danhsach" class="screen content-bg">
+        <h1 class="page-title">GIA ĐÌNH 41 THÀNH VIÊN</h1>
+         <div class="quote-box">
+            "41 cái tên, sau này có thể sẽ quên mặt, nhưng cảm giác ngồi cùng nhau dưới một mái nhà thì cả đời này cũng chẳng thể tìm lại được lần thứ hai."
+        </div>
+       <div class="student-grid">
+    <details class="st-card">
+        <summary>01. Nguyễn Lưu Hà Tú</summary>
+        <div class="st-info">Thông tin: Vui tính, năng nổ.</div>
+    </details>
+    <details class="st-card">
+        <summary>02. Trần Phạm Bảo Trung</summary>
+        <div class="st-info">Thông tin: Cây cảm xúc của lớp.</div>
+    </details>
+    <details class="st-card">
+        <summary>03. Lương Tuấn Kiệt</summary>
+        <div class="st-info">Thông tin: Hòa đồng, thân thiện.</div>
+    </details>
+    <details class="st-card">
+        <summary>04. Lê Hoài Băng</summary>
+        <div class="st-info">Thông tin: Luôn tràn đầy năng lượng.</div>
+    </details>
+    <details class="st-card">
+        <summary>05. Trần Hoài Phương</summary>
+        <div class="st-info">Thông tin: Bạn học cực kỳ chăm chỉ.</div>
+    </details>
+    <details class="st-card">
+        <summary>06. Nguyễn Lê Phương Uyên</summary>
+        <div class="st-info">Thông tin: Nhẹ nhàng và khéo léo.</div>
+    </details>
+    <details class="st-card">
+        <summary>07. Hoàng Thị Thảo Ngọc</summary>
+        <div class="st-info">Thông tin: Luôn sẵn lòng giúp đỡ bạn bè.</div>
+    </details>
+    <details class="st-card">
+        <summary>08. Đặng Định Gia Long</summary>
+        <div class="st-info">Thông tin: Rất ga lăng và tốt bụng.</div>
+    </details>
+    <details class="st-card">
+        <summary>09. Lâm Văn Trí</summary>
+        <div class="st-info">Thông tin: Thông minh và nhạy bén.</div>
+    </details>
+    <details class="st-card">
+        <summary>10. Nguyễn Quỳnh Dương</summary>
+        <div class="st-info">Thông tin: Luôn cười tươi rạng rỡ.</div>
+    </details>
+    <details class="st-card">
+        <summary>11. Nguyễn Hải Đăng</summary>
+        <div class="st-info">Thông tin: Một người bạn rất đáng tin cậy.</div>
+    </details>
+    <details class="st-card">
+        <summary>12. Trương Lâm Tùng</summary>
+        <div class="st-info">Thông tin: Điềm tĩnh và sâu sắc.</div>
+    </details>
+    <details class="st-card">
+        <summary>13. Lê Bình An Thảo</summary>
+        <div class="st-info">Thông tin: Luôn quan tâm đến mọi người.</div>
+    </details>
+    <details class="st-card">
+        <summary>14. Nguyễn Thị Thuỷ Tiên</summary>
+        <div class="st-info">Thông tin: Khéo tay và tinh tế.</div>
+    </details>
+    <details class="st-card">
+        <summary>15. Đỗ Thị Mai Trang</summary>
+        <div class="st-info">Thông tin: Học giỏi và khiêm tốn.</div>
+    </details>
+    <details class="st-card">
+        <summary>16. Đàm Thảo Vy</summary>
+        <div class="st-info">Thông tin: Cá tính và năng động.</div>
+    </details>
+    <details class="st-card">
+        <summary>17. Nông Thị Châu Anh</summary>
+        <div class="st-info">Thông tin: Hiền lành và dễ mến.</div>
+    </details>
+    <details class="st-card">
+        <summary>18. Nguyên Vũ Thảo Nguyên</summary>
+        <div class="st-info">Thông tin: Rất có năng khiếu làm đẹp.</div>
+    </details>
+    <details class="st-card">
+        <summary>19. Nguyễn Lương Việt Lâm</summary>
+        <div class="st-info">Thông tin: Hay cười,hoà đồng.</div>
+    </details>
+    <details class="st-card">
+        <summary>20. Lê Thiện Minh</summary>
+        <div class="st-info">Thông tin: Bạn học đầy nhiệt huyết.</div>
+    </details>
+    <details class="st-card">
+        <summary>21. Đặng Huyền Vy</summary>
+        <div class="st-info">Thông tin: Xinh xắn và đáng yêu.</div>
+    </details>
+    <details class="st-card">
+        <summary>22. Hồ Quốc Việt</summary>
+        <div class="st-info">Thông tin: Rất giỏi các môn tự nhiên.</div>
+    </details>
+    <details class="st-card">
+        <summary>23. Phan Đại Thành</summary>
+        <div class="st-info">Thông tin: Mạnh mẽ và quyết đoán.</div>
+    </details>
+    <details class="st-card">
+        <summary>24. Lê Văn Quyền</summary>
+        <div class="st-info">Thông tin: Chân thành và thẳng thắn.</div>
+    </details>
+    <details class="st-card">
+        <summary>25. Nguyễn Trần Huyền Trang</summary>
+        <div class="st-info">Thông tin: Chăm chỉ và cẩn thận.</div>
+    </details>
+    <details class="st-card">
+        <summary>26. Võ Hoài Nhi</summary>
+        <div class="st-info">Thông tin: Giọng nói rất truyền cảm.</div>
+    </details>
+    <details class="st-card">
+        <summary>27. Trần Thị Vân Nhi</summary>
+        <div class="st-info">Thông tin: Luôn lắng nghe bạn bè.</div>
+    </details>
+    <details class="st-card">
+        <summary>28. Nguyễn Minh Quang</summary>
+        <div class="st-info">Thông tin: Yêu thích hoá học.</div>
+    </details>
+    <details class="st-card">
+        <summary>29. Mông Thị Hồng</summary>
+        <div class="st-info">Thông tin: Giản dị và chân thành.</div>
+    </details>
+    <details class="st-card">
+        <summary>30. Mông Nhật Tuân</summary>
+        <div class="st-info">Thông tin: Khám phá nhiều điều thú vị.</div>
+    </details>
+    <details class="st-card">
+        <summary>31. Nguyễn Bảo Trâm</summary>
+        <div class="st-info">Thông tin: Có gu thẩm mỹ tốt.</div>
+    </details>
+    <details class="st-card">
+        <summary>32. Trần Khánh Hân</summary>
+        <div class="st-info">Thông tin: Vui vẻ, hay giúp đỡ.</div>
+    </details>
+    <details class="st-card">
+        <summary>33. Bùi Gia Nguyên</summary>
+        <div class="st-info">Thông tin: Luôn có những ý tưởng mới.</div>
+    </details>
+    <details class="st-card">
+        <summary>34. Lê Thanh Lâm</summary>
+        <div class="st-info">Thông tin: Phong cách rất riêng.</div>
+    </details>
+    <details class="st-card">
+        <summary>35.Lê Bình An Thảo</summary>
+        <div class="st-info">Thông tin: Cô gái năng động.</div>
+    </details>
+    <details class="st-card">
+        <summary>36. Lê Thị Diệu Anh</summary>
+        <div class="st-info">Thông tin: Thông minh và sáng tạo.</div>
+    </details>
+    <details class="st-card">
+        <summary>37. Phạm Thị Ngọc Linh</summary>
+        <div class="st-info">Thông tin: Học tập rất nghiêm túc.</div>
+    </details>
+    <details class="st-card">
+        <summary>38. Lê Hồng Quyên</summary>
+        <div class="st-info">Thông tin: Luôn là nguồn động lực cho lớp.</div>
+    </details>
+    <details class="st-card">
+        <summary>39. Lê Đức Mạnh</summary>
+        <div class="st-info">Thông tin: Kiên trì và bền bỉ.</div>
+    </details>
+    <details class="st-card">
+        <summary>40. Lê Hoàng Vương</summary>
+        <div class="st-info">Thông tin: Lãnh đạo và gương mẫu.</div>
+    </details>
+    <details class="st-card">
+        <summary>41. Lê Thị Kim Huệ</summary>
+        <div class="st-info">Thông tin: Dịu dàng và tốt bụng.</div>
+    </details>
+</div>
+    </div>
+
+    <div id="hoatdong" class="screen content-bg">
+        <h1 class="page-title">NHỮNG NGÀY ĐẦY NẮNG</h1>
+         <div class="quote-box">
+            "Dù đã trải qua lâu nhưng kỷ niệm vẫn còn đây."
+        </div>
+        <div class="block">
+            <h3>🎨 Kỷ niệm dưới mái trường</h3>
+            <div class="grid-img">
+                <img src="hd1.jpg" class="img-item">
+                <img src="hd2.jpg" class="img-item">
+                <img src="hd3.jpg" class="img-item">
+                <img src="hd4.jpg" class="img-item">
+            </div>
+        </div>
+    </div>
+
+    <div id="vinhdanh" class="screen content-bg">
+        <h1 class="page-title">DẤU ẤN ĐÃ QUA</h1>
+        <div class="block">
+            <h3>🏆 Niềm tự hào 12A1</h3>
+            <div class="grid-img">
+                <img src="vd1.jpg" class="img-item">
+                <img src="vd2.jpg" class="img-item">
+                <img src="vd3.jpg" class="img-item">
+                <img src="vd4.jpg" class="img-item">
+                <img src="vd5.jpg" class="img-item">
+                <img src="vd6.jpg" class="img-item">
+            </div>
+        </div>
+    </div>
+
+    <div id="bonus" class="screen content-bg">
+        <h1 class="page-title">PHẦN THƯỞNG BONUS</h1>
+        <div class="bonus-nav">
+            <button class="tab-btn active" id="btn-photo" onclick="toggleBonus('photo')">HÌNH ẢNH</button>
+            <button class="tab-btn" id="btn-video" onclick="toggleBonus('video')">VIDEO</button>
+        </div>
+        <div id="bonus-photo" class="bonus-content active">
+            <div class="viewer-container">
+                <img id="mainImg" src="anh1.jpg">
+                <button class="slide-btn prev" onclick="moveSlide('img', -1)">❮</button>
+                <button class="slide-btn next" onclick="moveSlide('img', 1)">❯</button>
+            </div>
+        </div>
+        <div id="bonus-video" class="bonus-content">
+            <div class="viewer-container">
+                <video id="mainVid" controls src="video1.mp4"></video>
+                <button class="slide-btn prev" onclick="moveSlide('vid', -1)">❮</button>
+                <button class="slide-btn next" onclick="moveSlide('vid', 1)">❯</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="outroLayer" style="display:none;">
+        <div id="outroText" class="dialogue-text"></div>
+    </div>
+
+    <script>
+        // Dữ liệu Bonus (Cậu thay link ảnh/video của cậu vào đây nhé)
+        const dataImg = ["anh1.jpg", "anh2.jpg","anh3.jpg","anh4.jpg"]; 
+        const dataVid = ["video1.mp4", "video2.mp4","video3.mp4","video4.mp4","video5.mp4","video6.mp4","video7.mp4","video8.mp4","video9.mp4"]; 
+        let idxImg = 0, idxVid = 0;
+
+        const bgm = document.getElementById('bgm');
+        const mainVid = document.getElementById('mainVid');
+
+        // Nhạc dừng khi xem video
+        mainVid.onplay = () => bgm.pause();
+        mainVid.onpause = () => bgm.play();
+        mainVid.onended = () => bgm.play();
+
+        function toggleBonus(type) {
+            document.querySelectorAll('.bonus-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('bonus-' + type).classList.add('active');
+            document.getElementById('btn-' + type).classList.add('active');
+            mainVid.pause();
+        }
+
+        function moveSlide(type, step) {
+            if(type === 'img') {
+                idxImg = (idxImg + step + dataImg.length) % dataImg.length;
+                document.getElementById('mainImg').src = dataImg[idxImg];
+            } else {
+                idxVid = (idxVid + step + dataVid.length) % dataVid.length;
+                mainVid.src = dataVid[idxVid];
+                mainVid.play();
+            }
+        }
+
+        // Logic Intro/Outro/Chuyển trang
+        const introLines = ["Cậu có nghe thấy không? Tiếng trống trường cuối cùng đã điểm rồi...",
+            "Giá như lúc đó, mình đừng vội vã lớn lên như thế.",
+            "Hôm nay, ngăn bàn cũ bỗng chốc trở thành ngăn kéo của ký ức.",
+            "12A1 - K38... cái tên ấy giờ đây đã trở thành một phần của quá khứ.",
+            "Bạn cũ, chỗ ngồi cũ, nhưng chúng ta không còn là đứa trẻ của ngày xưa nữa.",
+            "Hãy cùng tớ... đi tìm lại những mảnh vụn thanh xuân nhé?"];
+        const outroLines = [ "Thanh xuân giống như một cơn mưa rào... dẫu biết sẽ bị cảm, nhưng vẫn muốn đắm mình trong đó lần nữa.",
+            "Từ ngày mai, ngôi nhà 12A1 sẽ có những chủ nhân mới.",
+            "Cửa sổ đó, bảng đen đó, nhưng tiếng gọi nhau í ới sẽ chỉ còn là hư ảo.",
+            "Đừng khóc vì nó kết thúc, hãy mỉm cười vì nó đã từng xảy ra.",
+            "Cảm ơn vì đã cùng tớ đi hết đoạn đường đẹp nhất của cuộc đời.",
+            "Tạm biệt nhé... những người bạn của những năm tháng 17 tuổi.",
+            "Hẹn gặp lại ở một mùa hè... không bao giờ kết thúc. ❤️"];
+        let lineIdx = 0;
+
+        function runDialogue(targetId, lines, callback) {
+            const el = document.getElementById(targetId);
+            if (lineIdx < lines.length) {
+                el.innerHTML = lines[lineIdx];
+                triggerLightning();
+                lineIdx++;
+                setTimeout(() => runDialogue(targetId, lines, callback), 3000);
+            } else if(callback) callback();
+        }
+
+        function triggerLightning() {
+            const l = document.getElementById('lightning');
+            l.classList.add('flash-active');
+            setTimeout(() => l.classList.remove('flash-active'), 400);
+        }
+
+        window.onload = () => {
+            runDialogue('introText', introLines, () => {
+                document.getElementById('startHint').style.display = 'block';
+                document.getElementById('introLayer').onclick = () => {
+                    document.getElementById('introLayer').style.display = 'none';
+                    document.getElementById('nav').style.display = 'flex';
+                    bgm.play().catch(() => {});
+                };
+            });
+        };
+
+        function changePage(pageId) {
+            if(pageId === 'outro') {
+                lineIdx = 0;
+                document.getElementById('outroLayer').style.display = 'flex';
+                document.getElementById('nav').style.display = 'none';
+                runDialogue('outroText', outroLines, () => {
+                   setTimeout(() => { alert("Thanh xuân vĩnh cửu! Chúc các cậu thành công.Đừng quên A1 nhé..."); location.reload(); }, 3000);
+                });
+                return;
+            }
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            mainVid.pause();
+            triggerLightning();
+        }
+    </script>
+</body>
+</html>
